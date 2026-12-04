@@ -45,8 +45,8 @@
     "test:coverage": "npm run build && vitest run --coverage",
     "release": "release-it",
     "release:dry": "release-it --dry-run",
-    "format": "prettier --check src ../skills",
-    "format-fix": "prettier --write src ../skills",
+    "format": "cd .. && oxfmt --check mcp-server/src skills",
+    "format-fix": "cd .. && oxfmt mcp-server/src skills",
     "verify": "npm run format && npm run sync-readme:check && tsc --noEmit && npm run build && vitest run"
   },
   "author": "Currents Software Inc",
@@ -69,7 +69,7 @@
   "devDependencies": {
     "@release-it/conventional-changelog": "^12.0.0",
     "@types/node": "^20.19.0",
-    "prettier": "3.5.3",
+    "oxfmt": "0.81.0",
     "release-it": "^21.0.1",
     "tsdown": "^0.21.0",
     "typescript": "^5.9.3",

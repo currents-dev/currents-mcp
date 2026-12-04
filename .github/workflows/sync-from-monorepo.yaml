@@ -541,7 +541,7 @@ jobs:
           # let that check quietly test less than this one does. What this
           # package considers good is defined in its own package.json.
           #
-          # It covers format — the two copies pin the same prettier and a drift
+          # It covers format — the two copies pin the same oxfmt and a drift
           # rewrites files nobody edited — types, the build, and every test
           # including the packaging ones. Those pack the tarball and install it
           # on its own, which is the only place a dependency the monorepo

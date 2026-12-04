@@ -8,7 +8,7 @@
  * withdrawn tool cannot quietly find fewer tools than the README lists.
  */
 
-// Quote-agnostic: the source is prettier-formatted with singleQuote, but the
+// Quote-agnostic: the source is oxfmt-formatted with singleQuote, but the
 // monorepo copy this file's subject is synced from has been both.
 // Anchored on the tool name and its description, not on whatever function
 // declares them. That call has been renamed three times — `server.registerTool`,

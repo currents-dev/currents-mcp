@@ -164,11 +164,11 @@ a reason nobody notices. If cryptographic provenance is wanted later, `cosign`
 keyless signing is not plan-gated — at the cost of the artifact digest
 appearing in a public transparency log.
 
-**`prettier` is pinned to the exact version the monorepo uses.** Matching
-`.prettierrc` is not enough — 3.6 changed how it breaks union types, so a
-newer prettier here reformats what the monorepo sent and `npm run format`
-fails on a tree nobody edited. Bumping it means bumping both repositories
-together, so decline the dependabot bump until the monorepo takes it.
+**`oxfmt` is pinned to the exact version the monorepo uses.** Matching
+`.oxfmtrc.json` is not enough: a different formatter version can wrap the same
+code differently, so `npm run format` here fails on a tree nobody edited.
+Bumping it means bumping both repositories together, so decline the dependabot
+bump until the monorepo takes it.
 
 ---
 
