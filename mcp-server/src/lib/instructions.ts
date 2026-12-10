@@ -36,6 +36,7 @@ const SCOPE_SUMMARIES: Record<OAuthApiScope, string | null> = {
   'actions:write': 'changing quarantine, skip and tag rules',
   'issues:write': 'Jira issues',
   'runs:write': 'recording, cancelling, resetting and deleting runs',
+  'audit:read': null,
   'webhooks:read': 'webhooks',
   'webhooks:write': 'changing webhooks',
   'shares:write': 'share links',
@@ -274,7 +275,7 @@ function tokenInstructions(
           .map((scope) => `${scope} (${SCOPE_SUMMARIES[scope]})`)
           .join(
             ', '
-          )}. These are missing grants, not missing features: when a task needs one, say which scope it needs and that ${widen}.`
+          )}. These are missing grants, not missing features: name the required scope and explain that ${widen}.`
       : '',
     `${SCOPES_WITHOUT_TOOLS.join(' and ')} reach no tool here, granted or not.`,
   ]

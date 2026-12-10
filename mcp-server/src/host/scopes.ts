@@ -25,6 +25,7 @@ export const OAUTH_API_SCOPES = [
   'actions:write',
   'issues:write',
   'runs:write',
+  'audit:read',
   'webhooks:read',
   'webhooks:write',
   'shares:write',
