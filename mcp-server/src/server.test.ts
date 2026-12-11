@@ -116,6 +116,7 @@ const CURSOR_COMBINED_MAX_LENGTH = 60;
 // idempotent — has to fail here, and a new tool has to be classified before it
 // can be registered.
 const EXPECTED_ANNOTATIONS: Record<string, Record<string, boolean>> = {
+  'currents-list-audit-log': { r: true, d: false, i: true, o: false },
   'currents-list-actions': { r: true, d: false, i: true, o: false },
   'currents-create-action': { r: false, d: false, i: false, o: false },
   'currents-get-action': { r: true, d: false, i: true, o: false },
@@ -342,8 +343,10 @@ describe('tools registered by scope', () => {
     expect(toolsFor({})).toEqual(everyTool);
   });
 
-  it('registers every tool for a write key', () => {
-    expect(toolsFor({ apiKeyScope: 'write' })).toEqual(everyTool);
+  it('omits the audit log for a write key', () => {
+    expect(toolsFor({ apiKeyScope: 'write' })).toEqual(
+      everyTool.filter((name) => name !== 'currents-list-audit-log')
+    );
   });
 
   it('registers only the tools a read key may call', () => {
@@ -355,6 +358,7 @@ describe('tools registered by scope', () => {
     // `issues:write` for a token, but the route takes a read key.
     expect(names).toContain('currents-list-jira-projects');
     expect(names).toContain('currents-list-jira-issue-types');
+    expect(names).not.toContain('currents-list-audit-log');
     expect(names).not.toContain('currents-create-jira-issue');
     expect(names).not.toContain('currents-delete-run');
     expect(names).not.toContain('currents-create-webhook');
@@ -451,7 +455,7 @@ describe('instructions passed to the client', () => {
     }
   });
 
-  // A write key reaches every tool, so every skill's route is shown.
+  // Every skill's route accepts a write key.
   it('names every skill for a write key', () => {
     const instructions = instructionsFor({ apiKeyScope: 'write' });
     for (const skill of getSkills()) {
@@ -481,6 +485,19 @@ describe('instructions agree with what the server serves', () => {
   const credentials: Array<[string, Credential]> = [
     ['every scope', { oauthScopes: SCOPE_ORDER }],
     ['no scope', { oauthScopes: [] }],
+    [
+      'a personal access token with every task route and no other grants',
+      {
+        scopesFrom: 'personal-access-token',
+        oauthScopes: [
+          'projects:read',
+          'results:read',
+          'analytics:read',
+          'runs:write',
+          'shares:write',
+        ],
+      },
+    ],
     ...SCOPE_ORDER.map((scope): [string, Credential] => [
       `only ${scope}`,
       { oauthScopes: [scope] },

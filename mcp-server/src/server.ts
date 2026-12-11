@@ -12,6 +12,7 @@ import { reportToolCall } from './lib/toolCallReport';
 import { listTools, type CatalogTool } from './lib/toolList';
 import { getSkills, registerSkills } from './skills';
 import { registerSkillsExtension } from './skillsExtension';
+import { listAuditLogTool } from './tools/audit/list-audit-log';
 // Actions tools
 import { createActionTool } from './tools/actions/create-action';
 import { deleteActionTool } from './tools/actions/delete-action';
@@ -159,6 +160,16 @@ const catalogTool = <Schema extends AnySchema>(
  * annotation objects below would otherwise be rebuilt each time.
  */
 export const TOOL_CATALOG: CatalogTool[] = [
+  catalogTool(
+    'currents-list-audit-log',
+    {
+      description:
+        'List audited writes in the authenticated organization, newest first. Requires an organization admin’s OAuth or personal access token with audit:read. Returns one page with entry cursors and has_more.',
+      title: 'List Audit Log',
+      annotations: readOnly,
+    },
+    listAuditLogTool
+  ),
   // Actions API tools
   catalogTool(
     'currents-list-actions',
