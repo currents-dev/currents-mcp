@@ -28,6 +28,8 @@ export const OAUTH_API_SCOPES = [
   'audit:read',
   'webhooks:read',
   'webhooks:write',
+  'integrations:read',
+  'integrations:write',
   'shares:write',
   'ai:invoke',
 ] as const;
