@@ -22,9 +22,9 @@ export type McpTool<Schema extends AnySchema = AnySchema> = {
    * implies. `requireScope` maps a `:write` scope to a `write` key and the
    * rest to `read`; a route that overrides that second argument (the Jira
    * project and issue-type lists take `issues:write` from a token but any key)
-   * sets this to match.
+   * sets this to match. A route requiring a user credential takes 'none'.
    */
-  apiKeyScope?: ApiKeyScope;
+  apiKeyScope?: ApiKeyScope | 'none';
   schema: Schema;
   handler: ToolCallback<Schema>;
 };
@@ -46,7 +46,7 @@ export function toolApiKeyScope(tool: Pick<McpTool, 'scope' | 'apiKeyScope'>) {
  * scopes are already capped by the holder's role when they get here
  * (`verifyOAuthJwt`), so a tool this hides is one `requireScope` would have
  * refused. A `read` key reaches the tools whose route takes a `read` key; a
- * `write` key reaches all of them. A context carrying neither — the stdio
+ * `write` key reaches every tool that accepts keys. A context carrying neither — the stdio
  * server reading `CURRENTS_API_KEY`, which never sees the key's scope — gets
  * every tool and lets the route decide each call.
  */
@@ -58,7 +58,8 @@ export function isToolGranted(
     return tool.scope === 'any' || context.oauthScopes.includes(tool.scope);
   }
   if (context.apiKeyScope !== undefined) {
-    return context.apiKeyScope === 'write' || toolApiKeyScope(tool) === 'read';
+    const required = toolApiKeyScope(tool);
+    return required === 'read' || required === context.apiKeyScope;
   }
   return true;
 }

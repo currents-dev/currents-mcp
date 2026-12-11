@@ -46,6 +46,7 @@ describe('instructions for an access token', () => {
         'actions:read',
         'actions:write',
         'issues:write',
+        'audit:read',
         'runs:write',
         'webhooks:read',
         'webhooks:write',
@@ -149,10 +150,10 @@ describe('instructions for an API key', () => {
     expect(text).toContain('through them needs a key with write access');
   });
 
-  it('tells a write key every tool is listed', () => {
+  it('tells a write key which tools are listed', () => {
     const text = buildServerInstructions({ apiKeyScope: 'write' });
 
-    expect(text).toContain('This key is write, so every tool is listed');
+    expect(text).toContain('all tools that accept API keys are listed');
   });
 
   // The stdio server never learns its key's scope, so the tool list rules
