@@ -39,6 +39,8 @@ const SCOPE_SUMMARIES: Record<OAuthApiScope, string | null> = {
   'audit:read': null,
   'webhooks:read': 'webhooks',
   'webhooks:write': 'changing webhooks',
+  'integrations:read': null,
+  'integrations:write': null,
   'shares:write': 'share links',
   'ai:invoke': null,
 };
@@ -271,13 +273,13 @@ function tokenInstructions(
             : 'access token'
         } carries no scopes that name a tool.`,
     missing.length
-      ? `Not granted, so their tools are not listed: ${missing
+      ? `Not granted (tools hidden): ${missing
           .map((scope) => `${scope} (${SCOPE_SUMMARIES[scope]})`)
           .join(
             ', '
-          )}. These are missing grants, not missing features: name the required scope and explain that ${widen}.`
+          )}. These are missing grants, not missing features: name the scope so ${widen}.`
       : '',
-    `${SCOPES_WITHOUT_TOOLS.join(' and ')} reach no tool here, granted or not.`,
+    `${SCOPES_WITHOUT_TOOLS.join(', ')} reach no tool here, granted or not.`,
   ]
     .filter(Boolean)
     .join(' ');
