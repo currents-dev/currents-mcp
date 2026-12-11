@@ -30,15 +30,17 @@ export type InstructionTool = { name: string };
 const SCOPE_SUMMARIES: Record<OAuthApiScope, string | null> = {
   'projects:read': 'projects',
   'projects:write': null,
-  'results:read': 'runs, test results, failure context and evidence',
+  'results:read': 'runs, results, context, evidence',
   'analytics:read': 'flakiness, duration and error metrics',
-  'actions:read': 'quarantine, skip and tag rules',
-  'actions:write': 'changing quarantine, skip and tag rules',
+  'actions:read': 'quarantine/skip/tag rules',
+  'actions:write': 'edit quarantine/skip/tag rules',
   'issues:write': 'Jira issues',
-  'runs:write': 'recording, cancelling, resetting and deleting runs',
-  'audit:read': 'org audit log',
+  'runs:write': 'record, cancel, reset, delete runs',
+  'audit:read': 'audit log',
   'webhooks:read': 'webhooks',
-  'webhooks:write': 'changing webhooks',
+  'webhooks:write': 'edit webhooks',
+  'integrations:read': null,
+  'integrations:write': null,
   'shares:write': 'share links',
   'ai:invoke': null,
 };
@@ -271,7 +273,7 @@ function tokenInstructions(
             : 'access token'
         } carries no scopes that name a tool.`,
     missing.length
-      ? `Not granted, so their tools are not listed: ${missing
+      ? `Not granted (tools hidden): ${missing
           .map((scope) => `${scope} (${SCOPE_SUMMARIES[scope]})`)
           .join(
             ', '
