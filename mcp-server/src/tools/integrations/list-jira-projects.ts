@@ -62,7 +62,7 @@ const handler = async ({
 };
 
 export const listJiraProjectsTool = {
-  scope: 'issues:write',
+  scope: ['issues:write', 'integrations:read'],
   // The route kept taking read keys when it moved to `issues:write`
   // (`packages/api/src/api/integrations/jira/index.ts`).
   apiKeyScope: 'read',

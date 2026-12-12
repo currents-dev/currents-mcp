@@ -13,7 +13,7 @@ import type { RequestContext } from './context';
  * caller. `packages/api/src/api/mcp/__tests__/toolScopes.test.ts` checks each
  * tag against the declaration on the route the tool calls.
  */
-export type ToolScope = OAuthApiScope | 'any';
+export type ToolScope = OAuthApiScope | readonly OAuthApiScope[] | 'any';
 
 export type McpTool<Schema extends AnySchema = AnySchema> = {
   scope: ToolScope;
@@ -34,9 +34,11 @@ export function toolApiKeyScope(tool: Pick<McpTool, 'scope' | 'apiKeyScope'>) {
   if (tool.apiKeyScope) {
     return tool.apiKeyScope;
   }
-  return tool.scope !== 'any' && isOAuthWriteScope(tool.scope)
-    ? 'write'
-    : 'read';
+  if (tool.scope === 'any') {
+    return 'read';
+  }
+  const scopes = [tool.scope].flat();
+  return scopes.some(isOAuthWriteScope) ? 'write' : 'read';
 }
 
 /**
@@ -55,7 +57,9 @@ export function isToolGranted(
   context: Pick<RequestContext, 'oauthScopes' | 'apiKeyScope'>
 ): boolean {
   if (context.oauthScopes !== undefined) {
-    return tool.scope === 'any' || context.oauthScopes.includes(tool.scope);
+    if (tool.scope === 'any') return true;
+    const scopes = [tool.scope].flat();
+    return scopes.some((scope) => context.oauthScopes!.includes(scope));
   }
   if (context.apiKeyScope !== undefined) {
     const required = toolApiKeyScope(tool);

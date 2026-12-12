@@ -78,7 +78,7 @@ const handler = async ({
 };
 
 export const createWebhookTool = {
-  scope: 'webhooks:write',
+  scope: ['webhooks:write', 'integrations:write'],
   schema: zodSchema,
   handler,
 } satisfies McpTool<typeof zodSchema>;

@@ -50,6 +50,8 @@ describe('instructions for an access token', () => {
         'runs:write',
         'webhooks:read',
         'webhooks:write',
+        'integrations:read',
+        'integrations:write',
         'shares:write',
       ],
     });

@@ -69,7 +69,7 @@ const handler = async ({
 };
 
 export const createJiraIssueFromRunTestTool = {
-  scope: 'issues:write',
+  scope: ['issues:write', 'integrations:write'],
   schema: zodSchema,
   handler,
 } satisfies McpTool<typeof zodSchema>;
