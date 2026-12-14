@@ -29,7 +29,7 @@ const handler = async ({ hookId }: z.infer<typeof zodSchema>) => {
 };
 
 export const getWebhookTool = {
-  scope: 'webhooks:read',
+  scope: ['webhooks:read', 'integrations:read'],
   schema: zodSchema,
   handler,
 } satisfies McpTool<typeof zodSchema>;

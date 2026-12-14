@@ -29,7 +29,7 @@ const handler = async ({ hookId }: z.infer<typeof zodSchema>) => {
 };
 
 export const deleteWebhookTool = {
-  scope: 'webhooks:write',
+  scope: ['webhooks:write', 'integrations:write'],
   schema: zodSchema,
   handler,
 } satisfies McpTool<typeof zodSchema>;
