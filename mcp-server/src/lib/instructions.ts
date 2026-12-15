@@ -39,8 +39,8 @@ const SCOPE_SUMMARIES: Record<OAuthApiScope, string | null> = {
   'audit:read': 'audit log',
   'webhooks:read': 'webhooks',
   'webhooks:write': 'edit webhooks',
-  'integrations:read': 'integrations',
-  'integrations:write': 'edit integrations',
+  'integrations:read': 'Slack, Jira',
+  'integrations:write': 'edit Slack, Jira',
   'shares:write': 'share links',
   'ai:invoke': null,
 };

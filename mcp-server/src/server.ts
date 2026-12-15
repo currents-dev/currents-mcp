@@ -31,6 +31,11 @@ import { createJiraIssueFromRunTestTool } from './tools/integrations/create-jira
 import { linkJiraIssueFromRunTestTool } from './tools/integrations/link-jira-issue';
 import { listJiraIssueTypesTool } from './tools/integrations/list-jira-issue-types';
 import { listJiraProjectsTool } from './tools/integrations/list-jira-projects';
+import { getSlackSettingsTool } from './tools/integrations/get-slack-settings';
+import { listSlackChannelsTool } from './tools/integrations/list-slack-channels';
+import { listSlackInstallationsTool } from './tools/integrations/list-slack-installations';
+import { saveSlackSettingsTool } from './tools/integrations/save-slack-settings';
+import { sendSlackTestMessageTool } from './tools/integrations/send-slack-test-message';
 // Projects tools
 import { getProjectInsightsTool } from './tools/projects/get-project-insights';
 import { getProjectTool } from './tools/projects/get-project';
@@ -79,9 +84,11 @@ import { updateWebhookTool } from './tools/webhooks/update-webhook';
  *
  * `openWorldHint` is false in all of them: a tool reaches the runs, tests and
  * settings of the organization the credential belongs to and nothing outside
- * it. Nine tools override it — the four Jira tools and
- * `currents-list-test-issues`, because the issues they read or write live in
- * the customer's Jira or Linear workspace, the two webhook tools
+ * it. Twelve tools override it — the four Jira tools,
+ * `currents-list-test-issues`, `currents-list-slack-channels`,
+ * `currents-save-slack-settings` and `currents-send-slack-test-message`,
+ * because what they read or write lives in the customer's Jira, Linear or
+ * Slack workspace, the two webhook tools
  * that take a `url`, because the destination they store is one the notification
  * worker will later POST run data to, and `currents-create-share-link` and
  * `currents-create-evidence-links`, because the links they return serve test
@@ -364,6 +371,62 @@ export const TOOL_CATALOG: CatalogTool[] = [
     },
     listJiraIssueTypesTool
   ),
+  catalogTool(
+    'currents-list-slack-installations',
+    {
+      description:
+        "Check whether the organization has an active Slack connection, before reading or changing a project's Slack notifications. Returns the active Slack installations (workspace or Enterprise Grid org names and IDs) and installUrl. An empty list means no active Slack connection: Slack is not installed, or the connection expired. An agent cannot connect Slack. Give the user installUrl to connect or reconnect it in the dashboard; pass project_id to point it at that project's Slack page.",
+      title: 'List Slack Installations',
+      annotations: readOnly,
+    },
+    listSlackInstallationsTool
+  ),
+  catalogTool(
+    'currents-list-slack-channels',
+    {
+      description:
+        'List the Slack channels the Currents app can see in an installation, to find the channel ID for a notification destination. Use search to filter by name. Requires installationId from currents-list-slack-installations; an installation whose connection expired answers not found. A private channel shows up only after someone invites the Currents app to it.',
+      title: 'List Slack Channels',
+      annotations: { ...readOnly, openWorldHint: true },
+    },
+    listSlackChannelsTool
+  ),
+  catalogTool(
+    'currents-get-slack-settings',
+    {
+      description:
+        "Get a project's Slack notification settings: whether they are enabled, the installation they use, and each destination (channel, run messages, test result messages, mentions). Read this before changing where or when a project posts to Slack. With no active Slack connection (not installed, or the connection expired), installationId is null and the stored destinations are not returned; use currents-list-slack-installations to get installUrl for the user.",
+      title: 'Get Slack Settings',
+      annotations: readOnly,
+    },
+    getSlackSettingsTool
+  ),
+  catalogTool(
+    'currents-save-slack-settings',
+    {
+      description:
+        "Replace a project's Slack notification settings: whether they are enabled, and the destinations (channel, run messages, test result messages, mentions). destinations replaces the stored list, so a destination left out is removed: read currents-get-slack-settings first and send back every destination to keep, changed or not. Fields left out of a destination get the dashboard defaults. Get channel IDs from currents-list-slack-channels, then check a new channel with currents-send-slack-test-message. Answers 409 with no active Slack connection (not installed, or the connection expired); give the user installUrl from currents-list-slack-installations to connect or reconnect it.",
+      // Not idempotent: the settings document has Mongoose timestamps, so
+      // every save writes a new `updatedAt`.
+      title: 'Save Slack Settings',
+      annotations: {
+        ...destructiveWrite,
+        idempotentHint: false,
+        openWorldHint: true,
+      },
+    },
+    saveSlackSettingsTool
+  ),
+  catalogTool(
+    'currents-send-slack-test-message',
+    {
+      description:
+        "Post a test message to a Slack channel with the organization's active Slack connection, to check that Currents can post there. Returns ok: true when Slack accepted it. When Slack refuses it, returns ok: false with Slack's error code and, for common codes, a hint: for example, invite the Currents app to the channel for not_in_channel. Answers 409 with no active Slack connection (not installed, or the connection expired).",
+      title: 'Send Slack Test Message',
+      annotations: { ...additiveWrite, openWorldHint: true },
+    },
+    sendSlackTestMessageTool
+  ),
   // Runs API tools
   catalogTool(
     'currents-get-runs',
@@ -597,7 +660,7 @@ export const TOOL_CATALOG: CatalogTool[] = [
     'currents-get-webhook',
     {
       description:
-        "Get a single webhook by ID. The hookId is a UUID. Returns webhook details including url, headers, events, label, and timestamps. Header values are masked; send a masked value back unchanged to 'currents-update-webhook' to keep it.",
+        "Get a single webhook by ID. The hookId is a UUID. Returns webhook details including url, headers, events, label, and timestamps. The url shows only its scheme and host, and header values are masked; send a masked value back unchanged to 'currents-update-webhook' to keep it.",
       title: 'Get Webhook',
       annotations: readOnly,
     },
