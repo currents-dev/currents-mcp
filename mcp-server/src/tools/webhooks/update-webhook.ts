@@ -11,7 +11,9 @@ const zodSchema = z.object({
     .string()
     .max(2048)
     .optional()
-    .describe('URL to send webhook POST requests to.'),
+    .describe(
+      `URL to send webhook POST requests to. The masked url from 'currents-get-webhook', sent back unchanged, keeps the stored URL.`
+    ),
   headers: z
     .string()
     .max(4096)
