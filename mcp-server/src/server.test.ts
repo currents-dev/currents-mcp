@@ -144,6 +144,19 @@ const EXPECTED_ANNOTATIONS: Record<string, Record<string, boolean>> = {
   'currents-list-slack-installations': { r: true, d: false, i: true, o: false },
   'currents-list-slack-channels': { r: true, d: false, i: true, o: true },
   'currents-get-slack-settings': { r: true, d: false, i: true, o: false },
+  'currents-create-slack-destination': {
+    r: false,
+    d: false,
+    i: false,
+    o: true,
+  },
+  'currents-replace-slack-destination': {
+    r: false,
+    d: true,
+    i: false,
+    o: true,
+  },
+  'currents-delete-slack-destination': { r: false, d: true, i: true, o: false },
   'currents-save-slack-settings': { r: false, d: true, i: false, o: true },
   'currents-send-slack-test-message': {
     r: false,

@@ -900,6 +900,25 @@ describe('postApi, putApi and deleteApi', () => {
       body: { message: 'not found' },
     });
   });
+
+  it('forwards If-Match on DELETE when ifMatch is given', async () => {
+    global.fetch = vi.fn().mockResolvedValue(okJson({ status: 'OK' }));
+
+    await deleteApi('/projects/p1/slack/destinations/d1', {
+      ifMatch: '"v1"',
+    });
+
+    expect(global.fetch).toHaveBeenCalledWith(
+      'https://api.test.com/projects/p1/slack/destinations/d1',
+      expect.objectContaining({
+        method: 'DELETE',
+        body: undefined,
+        headers: expect.objectContaining({
+          'If-Match': '"v1"',
+        }),
+      })
+    );
+  });
 });
 
 describe('fetchCursorBasedPaginatedApi', () => {

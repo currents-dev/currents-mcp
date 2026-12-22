@@ -398,9 +398,11 @@ export function parseBody(text: string): unknown {
 async function request<T>(
   method: Method,
   path: string,
-  body?: unknown
+  body?: unknown,
+  options?: { ifMatch: string }
 ): Promise<ApiResult<T>> {
   const headers = apiHeaders('application/json');
+  if (options) headers['If-Match'] = options.ifMatch;
   if (body !== undefined) {
     headers['Content-Type'] = 'application/json';
   }
@@ -598,16 +600,27 @@ export function fetchApi<T>(path: string): Promise<ApiResult<T>> {
   return request<T>('GET', path);
 }
 
-export function postApi<T, B>(path: string, body: B): Promise<ApiResult<T>> {
-  return request<T>('POST', path, body);
+export function postApi<T, B>(
+  path: string,
+  body: B,
+  options?: { ifMatch: string }
+): Promise<ApiResult<T>> {
+  return request<T>('POST', path, body, options);
 }
 
-export function putApi<T, B>(path: string, body?: B): Promise<ApiResult<T>> {
-  return request<T>('PUT', path, body);
+export function putApi<T, B>(
+  path: string,
+  body?: B,
+  options?: { ifMatch: string }
+): Promise<ApiResult<T>> {
+  return request<T>('PUT', path, body, options);
 }
 
-export function deleteApi<T>(path: string): Promise<ApiResult<T>> {
-  return request<T>('DELETE', path);
+export function deleteApi<T>(
+  path: string,
+  options?: { ifMatch: string }
+): Promise<ApiResult<T>> {
+  return request<T>('DELETE', path, undefined, options);
 }
 
 /**
