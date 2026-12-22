@@ -31,6 +31,11 @@ import { createJiraIssueFromRunTestTool } from './tools/integrations/create-jira
 import { linkJiraIssueFromRunTestTool } from './tools/integrations/link-jira-issue';
 import { listJiraIssueTypesTool } from './tools/integrations/list-jira-issue-types';
 import { listJiraProjectsTool } from './tools/integrations/list-jira-projects';
+import {
+  createSlackDestinationTool,
+  deleteSlackDestinationTool,
+  replaceSlackDestinationTool,
+} from './tools/integrations/slack-destinations';
 import { getSlackSettingsTool } from './tools/integrations/get-slack-settings';
 import { listSlackChannelsTool } from './tools/integrations/list-slack-channels';
 import { listSlackInstallationsTool } from './tools/integrations/list-slack-installations';
@@ -84,9 +89,10 @@ import { updateWebhookTool } from './tools/webhooks/update-webhook';
  *
  * `openWorldHint` is false in all of them: a tool reaches the runs, tests and
  * settings of the organization the credential belongs to and nothing outside
- * it. Twelve tools override it — the four Jira tools,
+ * it. Fourteen tools override it — the four Jira tools,
  * `currents-list-test-issues`, `currents-list-slack-channels`,
- * `currents-save-slack-settings` and `currents-send-slack-test-message`,
+ * `currents-save-slack-settings`, `currents-create-slack-destination`,
+ * `currents-replace-slack-destination` and `currents-send-slack-test-message`,
  * because what they read or write lives in the customer's Jira, Linear or
  * Slack workspace, the two webhook tools
  * that take a `url`, because the destination they store is one the notification
@@ -395,17 +401,51 @@ export const TOOL_CATALOG: CatalogTool[] = [
     'currents-get-slack-settings',
     {
       description:
-        "Get a project's Slack notification settings: whether they are enabled, the installation they use, and each destination (channel, run messages, test result messages, mentions). Read this before changing where or when a project posts to Slack. With no active Slack connection (not installed, or the connection expired), installationId is null and the stored destinations are not returned; use currents-list-slack-installations to get installUrl for the user.",
+        "Get a project's Slack notification settings: whether they are enabled, the installation they use, the settings etag, and each destination with its id (channel, run messages, test result messages, mentions). Read this before changing where or when a project posts to Slack, and pass the etag to currents-create-slack-destination, currents-replace-slack-destination, currents-delete-slack-destination, or currents-save-slack-settings. With no active Slack connection (not installed, or the connection expired), installationId is null and the stored destinations are not returned; use currents-list-slack-installations to get installUrl for the user.",
       title: 'Get Slack Settings',
       annotations: readOnly,
     },
     getSlackSettingsTool
   ),
   catalogTool(
+    'currents-create-slack-destination',
+    {
+      description:
+        'Add one Slack notification destination to a project without touching other destinations. Read currents-get-slack-settings first for the current etag. Omitted fields get dashboard defaults. Get channel IDs from currents-list-slack-channels and verify a new channel with currents-send-slack-test-message. On a stale ETag (409), re-read with currents-get-slack-settings instead of retrying automatically.',
+      title: 'Create Slack Destination',
+      annotations: { ...additiveWrite, openWorldHint: true },
+    },
+    createSlackDestinationTool
+  ),
+  catalogTool(
+    'currents-replace-slack-destination',
+    {
+      description:
+        'Replace one Slack notification destination by id without touching other destinations. Read currents-get-slack-settings first for the current etag and destination. Omitted fields reset to defaults, so send the full destination you read with only your changes applied. On a stale ETag (409), re-read with currents-get-slack-settings instead of retrying automatically.',
+      title: 'Replace Slack Destination',
+      annotations: {
+        ...destructiveWrite,
+        idempotentHint: false,
+        openWorldHint: true,
+      },
+    },
+    replaceSlackDestinationTool
+  ),
+  catalogTool(
+    'currents-delete-slack-destination',
+    {
+      description:
+        'Remove one Slack notification destination by id without touching other destinations. Read currents-get-slack-settings first for the current etag and destination id. On a stale ETag (409), re-read with currents-get-slack-settings instead of retrying automatically.',
+      title: 'Delete Slack Destination',
+      annotations: destructiveWrite,
+    },
+    deleteSlackDestinationTool
+  ),
+  catalogTool(
     'currents-save-slack-settings',
     {
       description:
-        "Replace a project's Slack notification settings: whether they are enabled, and the destinations (channel, run messages, test result messages, mentions). destinations replaces the stored list, so a destination left out is removed: read currents-get-slack-settings first and send back every destination to keep, changed or not. Fields left out of a destination get the dashboard defaults. Get channel IDs from currents-list-slack-channels, then check a new channel with currents-send-slack-test-message. Answers 409 with no active Slack connection (not installed, or the connection expired); give the user installUrl from currents-list-slack-installations to connect or reconnect it.",
+        'Use for bulk changes or to turn project notifications on or off. This replaces the whole list of valid Slack destinations. Omitted valid destinations are removed. The server keeps unreadable entries listed in invalidDestinations. Read currents-get-slack-settings first and send its etag and every valid destination to keep. On a stale etag (409), read again and review the changes before saving. Fields left out of a destination get the dashboard defaults. Get channel IDs from currents-list-slack-channels, then check a new channel with currents-send-slack-test-message. Answers 409 with no active Slack connection (not installed, or the connection expired); give the user installUrl from currents-list-slack-installations to connect or reconnect it.',
       // Not idempotent: the settings document has Mongoose timestamps, so
       // every save writes a new `updatedAt`.
       title: 'Save Slack Settings',
