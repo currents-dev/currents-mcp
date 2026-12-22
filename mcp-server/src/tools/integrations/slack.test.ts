@@ -120,6 +120,47 @@ describe('Slack write tools', () => {
     });
   });
 
+  it('passes legacy filters to the server and surfaces API 400 validation errors', async () => {
+    const input = saveSlackSettingsTool.schema.parse({
+      projectId: 'p',
+      destinations: [
+        {
+          id: 'd1',
+          testResults: {
+            filters: {
+              combinator: 'and',
+              conditions: [
+                {
+                  left: { sourceType: 'tags', valueType: 'array' },
+                  operator: 'eq',
+                  right: { type: 'string', value: 'life' },
+                },
+              ],
+            },
+          },
+        },
+      ],
+    });
+    const apiError =
+      'destinations.0.testResults.filters.conditions.0.operator: invalid operator "eq" for field "tags"';
+    vi.mocked(request.putApi).mockResolvedValue({
+      ok: false,
+      method: 'PUT',
+      path: '/projects/p/slack/settings',
+      status: 400,
+      body: { error: apiError },
+    } as never);
+
+    const result = await saveSlackSettingsTool.handler(input);
+    expect(vi.mocked(request.putApi)).toHaveBeenCalledWith(
+      '/projects/p/slack/settings',
+      { destinations: input.destinations }
+    );
+    expect(result).toMatchObject({ isError: true });
+    expect(result.content[0].text).toContain('HTTP 400');
+    expect(result.content[0].text).toContain(JSON.stringify(apiError));
+  });
+
   it('sends a test message to a channel', async () => {
     await sendSlackTestMessageTool.handler({
       projectId: 'proj/1',
