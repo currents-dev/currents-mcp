@@ -1,5 +1,20 @@
 # Changelog
 
+# [2.9.0](https://github.com/currents-dev/currents-mcp/compare/v2.8.0...v2.9.0) (2026-12-22)
+
+### Bug Fixes
+
+* sync MCP source from the monorepo at f4de512 ([ff936c9](https://github.com/currents-dev/currents-mcp/commit/ff936c905fc7b72f26ec29d537e0fda42915042c))
+
+### Features
+
+* recognize the audit read scope ([bb32c37](https://github.com/currents-dev/currents-mcp/commit/bb32c3750d49a525a36b174be5399877f0479a74))
+* recognize the integrations read and write scopes ([e422909](https://github.com/currents-dev/currents-mcp/commit/e4229096907cc1d7fa0bab7ad550b4e92bdb9d15)), closes [currents-dev/currents#5880](https://github.com/currents-dev/currents/issues/5880)
+* sync MCP source from the monorepo at 003fafd ([af2e3dd](https://github.com/currents-dev/currents-mcp/commit/af2e3ddf88342ece1c3f86ce7c1e752b33877589))
+* sync MCP source from the monorepo at ba226a6 ([801e813](https://github.com/currents-dev/currents-mcp/commit/801e81335e99b943b549534554f1b166d845e695))
+* sync MCP source from the monorepo at c2bc529 ([69c60ae](https://github.com/currents-dev/currents-mcp/commit/69c60ae0bbc099a866f27b4119c91dd6f14e322a))
+* sync MCP source from the monorepo at f3b9414 ([b9bb021](https://github.com/currents-dev/currents-mcp/commit/b9bb02181140e042c3a142cf9bdcc025721cffd3))
+
 # [2.8.0](https://github.com/currents-dev/currents-mcp/compare/v2.7.0...v2.8.0) (2026-11-20)
 
 The tools are written in the Currents monorepo and copied here by sync ([#241](https://github.com/currents-dev/currents-mcp/pull/241), [#250](https://github.com/currents-dev/currents-mcp/pull/250), [#251](https://github.com/currents-dev/currents-mcp/pull/251), [#252](https://github.com/currents-dev/currents-mcp/pull/252), [#255](https://github.com/currents-dev/currents-mcp/pull/255)). The entries below are what changed for anything calling these tools. No tool is renamed or removed.
