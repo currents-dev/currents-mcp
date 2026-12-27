@@ -1,5 +1,11 @@
 # Changelog
 
+# [2.10.0](https://github.com/currents-dev/currents-mcp/compare/v2.9.0...v2.10.0) (2026-12-27)
+
+### Features
+
+* sync MCP source from the monorepo at 91d5e7f ([5063358](https://github.com/currents-dev/currents-mcp/commit/506335826fe30f046bf3dcb7a60a4166a1c82db8))
+
 # [2.9.0](https://github.com/currents-dev/currents-mcp/compare/v2.8.0...v2.9.0) (2026-12-22)
 
 ### Bug Fixes
