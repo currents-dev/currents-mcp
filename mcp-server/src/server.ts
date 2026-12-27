@@ -188,7 +188,7 @@ export const TOOL_CATALOG: CatalogTool[] = [
     'currents-list-actions',
     {
       description:
-        'List all actions for a project with optional filtering. Actions are rules that automatically modify test behavior (skip, quarantine, tag). Supports filtering by status (active/disabled/archived/expired) and search by name. Requires a projectId.',
+        'List the actions of a project, newest first, one page at a time. Actions are rules that automatically modify test behavior (skip, quarantine, tag). Supports filtering by status (active/disabled/archived/expired) and search by name. When has_more is true, pass the cursor of the last action as starting_after, with the same filters, for the next page. Requires a projectId.',
       title: 'List Actions',
       annotations: readOnly,
     },
